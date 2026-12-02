@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard Gerencial - Clínica Health Analytics</title>
+<style>
+  :root { --azul:#0b3d7a; --azul2:#1e6fd0; --verde:#2e9e4f; --verm:#d64545; --amar:#e8a317; --fundo:#f1f5fa; --card:#fff; --txt:#1c2733; --cinza:#6b7a8c; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Segoe UI, Arial, sans-serif; background:var(--fundo); color:var(--txt); }
+  header { background:var(--azul); color:#fff; padding:20px 28px; }
+  header h1 { margin:0 0 4px; font-size:24px; }
+  header p { margin:0; opacity:.85; font-size:14px; }
+  main { max-width:1100px; margin:0 auto; padding:20px; }
+  h2 { color:var(--azul); font-size:18px; margin:28px 0 12px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:14px; }
+  .kpi { background:var(--card); border-radius:10px; padding:16px; border-top:5px solid var(--azul2); box-shadow:0 1px 4px #0001; }
+  .kpi small { color:var(--cinza); font-size:12px; text-transform:uppercase; letter-spacing:.5px; }
+  .kpi .valor { font-size:30px; font-weight:700; margin:6px 0 2px; }
+  .kpi .sub { font-size:13px; color:var(--cinza); }
+  .kpi.red { border-top-color:var(--verm); } .kpi.green { border-top-color:var(--verde); } .kpi.amber { border-top-color:var(--amar); }
+  .grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:14px; }
+  .box { background:var(--card); border-radius:10px; padding:16px; box-shadow:0 1px 4px #0001; }
+  .box h3 { margin:0 0 4px; font-size:15px; }
+  .box .obj { margin:0 0 12px; font-size:12px; color:var(--cinza); }
+  .linha { display:grid; grid-template-columns:110px 1fr 70px; align-items:center; gap:8px; margin:7px 0; font-size:13px; }
+  .trilho { background:#e6ecf4; border-radius:5px; height:16px; overflow:hidden; }
+  .barra { height:100%; background:var(--azul2); border-radius:5px; }
+  .barra.red { background:var(--verm); } .barra.amber { background:var(--amar); }
+  .num { text-align:right; font-weight:600; }
+  .donut { width:150px; height:150px; border-radius:50%; margin:6px auto 12px;
+    background:conic-gradient(var(--verde) 0 81.4%, var(--amar) 81.4% 92.8%, var(--verm) 92.8% 100%); position:relative; }
+  .donut::after { content:"81,4%"; position:absolute; inset:28px; background:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:20px; }
+  .legenda { font-size:13px; display:flex; flex-wrap:wrap; gap:12px; justify-content:center; }
+  .legenda i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; }
+  details { margin-top:12px; font-size:12px; }
+  summary { cursor:pointer; color:var(--azul2); font-weight:600; }
+  pre { background:#0f1b2b; color:#d7e6ff; padding:10px; border-radius:6px; overflow-x:auto; font-size:12px; margin:8px 0 0; }
+  .meses { display:flex; align-items:flex-end; gap:8px; height:150px; margin-top:8px; }
+  .mes { flex:1; text-align:center; font-size:11px; }
+  .mes div { background:var(--azul2); border-radius:4px 4px 0 0; margin-bottom:4px; }
+  .mes span { display:block; font-weight:600; }
+  .rec { background:#e9f6ee; border-left:6px solid var(--verde); padding:14px 18px; border-radius:8px; font-size:14px; line-height:1.5; }
+  ul { margin:6px 0; padding-left:20px; line-height:1.6; font-size:14px; }
+  footer { text-align:center; color:var(--cinza); font-size:12px; padding:20px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Dashboard Gerencial - Clínica Médica</h1>
+  <p>Contexto: análise de atendimentos, especialidades e eficiência operacional | Base: health_analytics (360 atendimentos, jan-out/2026)</p>
+</header>
+
+<main>
+  <h2>Os 5 KPIs</h2>
+  <div class="kpis">
+    <div class="kpi green"><small>KPI 1 - Atendimentos realizados</small><div class="valor">293</div><div class="sub">de 360 agendados (81,4%)</div></div>
+    <div class="kpi red"><small>KPI 2 - Cancelamentos + faltas</small><div class="valor">18,6%</div><div class="sub">26 cancelados e 41 faltas</div></div>
+    <div class="kpi"><small>KPI 3 - Faturamento total</small><div class="valor">R$ 60.250</div><div class="sub">valor médio: R$ 205,63 por atendimento</div></div>
+    <div class="kpi amber"><small>KPI 4 - Espera média</small><div class="valor">22,3 min</div><div class="sub">28% esperam mais de 30 min</div></div>
+    <div class="kpi"><small>KPI 5 - Maior faturamento</small><div class="valor">Cardiologia</div><div class="sub">R$ 11.960 (19,9% do total)</div></div>
+  </div>
+
+  <h2>Detalhamento</h2>
+  <div class="grid2">
+    <div class="box">
+      <h3>KPI 1 e 2 - Situação dos agendamentos</h3>
+      <p class="obj">Mostra quanto da agenda virou atendimento e quanto foi perdido.</p>
+      <div class="donut"></div>
+      <div class="legenda">
+        <span><i style="background:var(--verde)"></i>Realizado: 293</span>
+        <span><i style="background:var(--amar)"></i>Faltou: 41 (11,4%)</span>
+        <span><i style="background:var(--verm)"></i>Cancelado: 26 (7,2%)</span>
+      </div>
+      <details><summary>Ver SQL (KPI 1 e 2)</summary>
+<pre>-- KPI 1
+SELECT COUNT(*) AS atendimentos_realizados
+FROM atendimentos
+WHERE status = 'Realizado';
+
+-- KPI 2
+SELECT COUNT(*) AS total_agendados,
+  SUM(status = 'Cancelado') AS cancelados,
+  SUM(status = 'Faltou') AS faltas,
+  ROUND(SUM(status &lt;&gt; 'Realizado') * 100.0 / COUNT(*), 1) AS taxa_perda_pct
+FROM atendimentos;</pre></details>
+    </div>
+
+    <div class="box">
+      <h3>KPI 3 - Faturamento por mês (R$)</h3>
+      <p class="obj">Acompanha a receita ao longo do ano. Julho foi o melhor mês.</p>
+      <div class="meses" id="meses"></div>
+      <details><summary>Ver SQL (KPI 3)</summary>
+<pre>SELECT ROUND(SUM(valor_recebido), 2) AS faturamento_total,
+       ROUND(AVG(valor_recebido), 2) AS valor_medio_recebido
+FROM atendimentos
+WHERE status = 'Realizado';</pre></details>
+    </div>
+
+    <div class="box">
+      <h3>KPI 4 - Espera média por especialidade (min)</h3>
+      <p class="obj">Mede a eficiência operacional: quanto o paciente espera até ser atendido.</p>
+      <div id="espera"></div>
+      <details><summary>Ver SQL (KPI 4)</summary>
+<pre>SELECT e.nome AS especialidade,
+       ROUND(AVG(a.espera_minutos), 1) AS espera_media_min
+FROM atendimentos a
+JOIN profissionais p  ON p.id = a.profissional_id
+JOIN especialidades e ON e.id = p.especialidade_id
+WHERE a.status = 'Realizado'
+GROUP BY e.nome
+ORDER BY espera_media_min DESC;</pre></details>
+    </div>
+
+    <div class="box">
+      <h3>KPI 5 - Faturamento por especialidade (R$)</h3>
+      <p class="obj">Mostra quais especialidades mais geram receita.</p>
+      <div id="fat"></div>
+      <details><summary>Ver SQL (KPI 5)</summary>
+<pre>SELECT e.nome AS especialidade,
+       COUNT(*) AS atendimentos_realizados,
+       ROUND(SUM(a.valor_recebido), 2) AS faturamento
+FROM atendimentos a
+JOIN profissionais p  ON p.id = a.profissional_id
+JOIN especialidades e ON e.id = p.especialidade_id
+WHERE a.status = 'Realizado'
+GROUP BY e.nome
+ORDER BY faturamento DESC;</pre></details>
+    </div>
+  </div>
+
+  <h2>Taxa de perda (cancelamento + faltas) por especialidade (%)</h2>
+  <div class="box"><div id="perda"></div></div>
+
+  <h2>Principais descobertas</h2>
+  <div class="box">
+    <ul>
+      <li><b>1 em cada 5 agendamentos é perdido:</b> 18,6% (67 de 360), o que representa cerca de <b>R$ 14.120</b> que deixaram de entrar (valor de referência das especialidades).</li>
+      <li><b>Convênio falta mais:</b> 21,9% de perda contra 14,9% nos pacientes particulares.</li>
+      <li><b>Dermatologia tem a maior perda (23,4%)</b> e Psicologia a menor (13,8%).</li>
+      <li><b>A espera é alta em todas as áreas</b> (20 a 24 min), e 28% dos atendimentos esperam mais de 30 minutos. Ou seja, é um problema geral de organização, não de uma especialidade.</li>
+      <li><b>Cardiologia, Ortopedia e Dermatologia</b> (valores de referência mais altos) respondem por mais da metade do faturamento.</li>
+    </ul>
+  </div>
+
+  <h2>Recomendação estratégica</h2>
+  <div class="rec">
+    <b>Reduzir faltas e cancelamentos com confirmação ativa da consulta.</b> Enviar lembrete (WhatsApp/SMS) 24h antes pedindo confirmação, começando por pacientes de convênio e pela Dermatologia, que têm as maiores perdas. Horários liberados por cancelamento devem ser reaproveitados com lista de espera.<br><br>
+    <b>Por quê:</b> cada ponto percentual de perda recuperado equivale a cerca de R$ 750 no período. Reduzir a perda de 18,6% para 14% já traria aproximadamente <b>R$ 3.500 a mais</b> sem contratar ninguém nem ampliar a estrutura. Em paralelo, reorganizar a agenda para reduzir a espera (hoje 28% passam de 30 min).
+  </div>
+</main>
+
+<footer>Dados fictícios | Consultas SQL em MySQL 8 | Resultados calculados a partir da base health_analytics</footer>
+
+<script>
+  // Dados obtidos pelas consultas SQL (copiados dos resultados)
+  const faturamentoMes = [["Jan",6780],["Fev",4650],["Mar",6240],["Abr",4230],["Mai",5650],["Jun",6550],["Jul",8200],["Ago",6870],["Set",5280],["Out",5800]];
+  const espera = [["Cardiologia",23.7],["Clínica geral",22.6],["Psicologia",22.4],["Dermatologia",22.4],["Pediatria",22.1],["Ortopedia",20.4]];
+  const fat = [["Cardiologia",11960],["Ortopedia",11520],["Dermatologia",11270],["Pediatria",9500],["Psicologia",8500],["Clínica geral",7500]];
+  const perda = [["Dermatologia",23.4],["Cardiologia",20.7],["Ortopedia",18.6],["Clínica geral",18.0],["Pediatria",16.7],["Psicologia",13.8]];
+
+  function barras(id, dados, sufixo, cor) {
+    const max = Math.max(...dados.map(d => d[1]));
+    document.getElementById(id).innerHTML = dados.map(d =>
+      `<div class="linha"><span>${d[0]}</span><div class="trilho"><div class="barra ${cor}" style="width:${d[1]/max*100}%"></div></div><span class="num">${d[1].toLocaleString('pt-BR')}${sufixo}</span></div>`
+    ).join("");
+  }
+  barras("espera", espera, " min", "amber");
+  barras("fat", fat, "", "");
+  barras("perda", perda, "%", "red");
+
+  const maxMes = Math.max(...faturamentoMes.map(m => m[1]));
+  document.getElementById("meses").innerHTML = faturamentoMes.map(m =>
+    `<div class="mes"><span>${(m[1]/1000).toFixed(1)}k</span><div style="height:${m[1]/maxMes*100}px"></div>${m[0]}</div>`
+  ).join("");
+</script>
+</body>
+</html>
